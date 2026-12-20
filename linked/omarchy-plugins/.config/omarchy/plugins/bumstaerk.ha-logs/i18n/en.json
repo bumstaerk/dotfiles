@@ -1,0 +1,4 @@
+{
+  "tooltip.notRunning": "ha-logbar is not running (restarting…)",
+  "hint": "Left-click: mark as seen · Right-click: open log"
+}

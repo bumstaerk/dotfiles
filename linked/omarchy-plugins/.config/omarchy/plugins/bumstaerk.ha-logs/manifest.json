@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "bumstaerk.ha-logs",
+  "name": "Home Assistant logs",
+  "version": "1.0.0",
+  "author": "bumstaerk",
+  "description": "Home Assistant system_log feed from ~/code/ha-logbar",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Home Assistant logs", "description": "Unseen Home Assistant warnings and errors", "category": "Tools", "allowMultiple": false, "defaultSection": "right" }
+}

@@ -1,0 +1,6 @@
+# Secrets: real configs with tokens never go in this public repo
+**/config.json
+!**/config.example.json
+# Backups and noise
+*.bak*
+.DS_Store

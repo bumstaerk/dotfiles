@@ -1,0 +1,8 @@
+# Paths under $HOME that Omarchy rewrites itself (atomic writes, `omarchy refresh`),
+# so they are copied rather than symlinked. Directories end in /.
+.config/omarchy/shell.json
+.config/omarchy/extensions/omarchy-menu.jsonc
+.config/omarchy/themes/catppuccin-mauve/
+.config/omarchy/hooks/theme-set.d/10-owe-sync
+.config/omarchy/hooks/theme-set.d/omazed
+.config/hypr/

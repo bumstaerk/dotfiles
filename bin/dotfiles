@@ -1,0 +1,42 @@
+#!/bin/bash
+# dotfiles: manage this repo's two kinds of config.
+#   dotfiles link     symlink every package in linked/ into ~ (GNU Stow)
+#   dotfiles unlink   remove those symlinks
+#   dotfiles diff     show how ~ differs from synced/, change nothing
+#   dotfiles pull     copy synced paths ~ -> repo (then review with git diff and commit)
+#   dotfiles push     copy synced paths repo -> ~ (overwritten files get .bak.<time>)
+set -euo pipefail
+repo=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+linked="$repo/linked"
+synced="$repo/synced"
+
+usage() { sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+
+packages() { find "$linked" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort; }
+
+sync() {
+  local mode=$1 stamp p live copy src dst out
+  stamp=$(date +%s)
+  grep -vE '^\s*(#|$)' "$synced/paths.txt" | while read -r p; do
+    live="$HOME/$p"; copy="$synced/$p"
+    if [ "$mode" = push ]; then src=$copy; dst=$live; else src=$live; dst=$copy; fi
+    [ -e "$src" ] || { echo "skip (missing): $src" >&2; continue; }
+    local opts=(-a --exclude-from="$synced/excludes.txt")
+    case $mode in
+      pull) opts+=(--delete --delete-excluded) ;;
+      push) opts+=(--backup --suffix=".bak.$stamp") ;;
+      diff) opts+=(--dry-run --itemize-changes --delete --checksum --no-times --no-perms -O) ;;
+    esac
+    mkdir -p "$(dirname "$dst")"
+    out=$(rsync "${opts[@]}" "$src" "$dst")
+    if [ -n "$out" ]; then printf '%s\n' "$out" | sed "s|^|$p: |"; fi
+  done
+}
+
+case ${1:-} in
+  link)   command -v stow >/dev/null || { echo "install stow first: sudo pacman -S stow" >&2; exit 1; }
+          packages | xargs stow -v -d "$linked" -t "$HOME" ;;
+  unlink) packages | xargs stow -v -D -d "$linked" -t "$HOME" ;;
+  diff|pull|push) sync "$1" ;;
+  *) usage ;;
+esac
