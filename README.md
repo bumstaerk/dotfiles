@@ -44,6 +44,11 @@ To keep a new tool on every machine, record three things:
 
 Then commit. Examples:
 
+- **asdf languages:** `aur:asdf-vm` is in `packages.txt`, `~/.tool-versions` is linked from
+  `linked/asdf/`, and asdf's PATH setup lives in `~/.bashrc`. Node stays with mise, which comes
+  first on PATH. To add a language, run `asdf plugin add <tool>`, then `asdf install <tool> latest`,
+  then `asdf set --home <tool> latest`, then commit. `bin/dotfiles install` re-adds the plugins
+  and installs those versions on a new machine.
 - **A new plugin:** create it under `linked/omarchy-plugins/.config/omarchy/plugins/bumstaerk.<name>/`,
   run `bin/dotfiles link`, then put it on the bar with `omarchy bar put bumstaerk.<name>`.
 - **A new tool:** add a Stow package `linked/<tool>/` that mirrors where it lives under `~`, then run `bin/dotfiles link`.

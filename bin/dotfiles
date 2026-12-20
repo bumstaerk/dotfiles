@@ -5,7 +5,7 @@
 #   dotfiles diff     show how ~ differs from synced/, change nothing
 #   dotfiles pull     copy synced paths ~ -> repo (then review with git diff and commit)
 #   dotfiles push     copy synced paths repo -> ~ (overwritten files get .bak.<time>)
-#   dotfiles install  install every package in packages.txt that is missing
+#   dotfiles install  install missing packages from packages.txt, then asdf tools from ~/.tool-versions
 #   dotfiles packages list explicitly installed packages not yet in packages.txt
 set -euo pipefail
 repo=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
@@ -45,6 +45,18 @@ install_packages() {
   if (( ${#repo_pkgs[@]} )); then omarchy pkg add "${repo_pkgs[@]}"; fi
   if (( ${#aur_pkgs[@]} )); then omarchy pkg aur add "${aur_pkgs[@]}"; fi
   echo "packages: all installed"
+  install_asdf_tools
+}
+
+# asdf: add a plugin for every tool in ~/.tool-versions, then install those versions.
+install_asdf_tools() {
+  local tv="$HOME/.tool-versions" tool
+  command -v asdf >/dev/null && [ -f "$tv" ] || return 0
+  for tool in $(sed 's/#.*//' "$tv" | awk 'NF {print $1}'); do
+    asdf plugin list 2>/dev/null | grep -qx "$tool" || asdf plugin add "$tool"
+  done
+  (cd "$HOME" && asdf install)
+  echo "asdf: tools from ~/.tool-versions installed"
 }
 
 untracked_packages() {

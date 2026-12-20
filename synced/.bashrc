@@ -20,3 +20,17 @@ case ":$PATH:" in
   *) export PATH="$PNPM_HOME/bin:$PATH" ;;
 esac
 # pnpm end
+
+# asdf: shims go right after mise's (mise keeps Node) and before /usr/bin,
+# so asdf's python/go/ruby win over the system ones.
+asdf_shims="${ASDF_DATA_DIR:-$HOME/.asdf}/shims"
+mise_shims="$HOME/.local/share/mise/shims"
+case ":$PATH:" in
+  *":$asdf_shims:"*) ;;
+  *":$mise_shims:"*) PATH="${PATH/"$mise_shims"/"$mise_shims:$asdf_shims"}" ;;
+  *) PATH="$asdf_shims:$PATH" ;;
+esac
+export PATH
+unset asdf_shims mise_shims
+command -v asdf >/dev/null && . <(asdf completion bash)
+# asdf end

@@ -1,4 +1,7 @@
 [tools]
 node = "latest"
 
+[settings]
+disable_tools = ["python", "go", "ruby"]
+
 [settings.upgrade]
