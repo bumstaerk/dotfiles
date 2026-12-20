@@ -3,8 +3,8 @@
 #   dotfiles link     symlink every package in linked/ into ~ (GNU Stow)
 #   dotfiles unlink   remove those symlinks
 #   dotfiles diff     show how ~ differs from synced/, change nothing
-#   dotfiles pull     copy synced paths ~ -> repo (then review with git diff and commit)
-#   dotfiles push     copy synced paths repo -> ~ (overwritten files get .bak.<time>)
+#   dotfiles pull     copy synced paths ~ -> repo, and record the current Omarchy theme
+#   dotfiles push     copy synced paths repo -> ~ (overwritten files get .bak.<time>), set the theme
 #   dotfiles install  install missing packages from packages.txt, then asdf tools from ~/.tool-versions
 #   dotfiles packages list explicitly installed packages not yet in packages.txt
 set -euo pipefail
@@ -81,6 +81,25 @@ untracked_packages() {
          pkg_lines | sed 's/^[!]//; s/^aur://'; } | grep -v '^$' | sort -u )
 }
 
+# The Omarchy theme: pull records the current one, push applies it if it differs.
+theme_file="$synced/omarchy-theme"
+current_theme() { cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null || true; }
+
+pull_theme() {
+  local now; now=$(current_theme)
+  [ -n "$now" ] || return 0
+  if [ "$(cat "$theme_file" 2>/dev/null)" = "$now" ]; then echo "    theme ($now): unchanged"
+  else echo "$now" > "$theme_file"; echo "    theme ($now): updated"; fi
+}
+
+push_theme() {
+  local want; want=$(cat "$theme_file" 2>/dev/null || true)
+  [ -n "$want" ] || return 0
+  if [ "$(current_theme)" = "$want" ]; then echo "    theme ($want): already set"; return 0; fi
+  if ! omarchy theme list --folders 2>/dev/null | grep -qxF "$want"; then echo "    theme ($want): not installed, skipped" >&2; return 0; fi
+  omarchy theme set "$want" && echo "    theme ($want): set"
+}
+
 case ${1:-} in
   install)  install_packages ;;
   packages) out=$(untracked_packages)
@@ -94,8 +113,10 @@ case ${1:-} in
             else echo "    $p: already linked"; fi
           done ;;
   unlink) packages | xargs stow -v -D -d "$linked" -t "$HOME" ;;
-  push) echo "Copying synced/ into ~:"; sync push ;;
-  pull) echo "Copying ~ into synced/:"; sync pull ;;
-  diff) sync diff ;;
+  push) echo "Copying synced/ into ~:"; sync push; push_theme ;;
+  pull) echo "Copying ~ into synced/:"; sync pull; pull_theme ;;
+  diff) sync diff
+        want=$(cat "$theme_file" 2>/dev/null || true); now=$(current_theme)
+        if [ -n "$want" ] && [ "$want" != "$now" ]; then echo "theme: repo has $want, current is $now"; fi ;;
   *) usage ;;
 esac

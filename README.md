@@ -13,6 +13,7 @@ linked/        Stow packages, symlinked into ~
 synced/        Files Omarchy rewrites itself, copied instead of linked
   paths.txt          which paths under ~ are tracked
   excludes.txt       what is never copied (backups, wallpapers)
+  omarchy-theme      the theme to use: pull records it, push sets it
 ```
 
 ## Linked vs synced
@@ -68,7 +69,8 @@ Or clone first and run `~/dotfiles/bootstrap.sh`. Either way it:
 1. installs git, stow and rsync, then clones the repo to `~/dotfiles` (or pulls it, if it's already there and clean)
 2. links `linked/` (`bin/dotfiles link`)
 3. installs `packages.txt` and the asdf tools (`bin/dotfiles install`)
-4. copies `synced/` into place (`bin/dotfiles push`); replaced files are kept as `.bak.<time>`
+4. copies `synced/` into place and sets the Omarchy theme from `synced/omarchy-theme` (`bin/dotfiles push`);
+   replaced files are kept as `.bak.<time>`
 5. puts the HA widget on the bar and creates `~/.config/ha-logbar/config.json` from the example (mode 600)
 6. lists what's left for you: `gh auth login`, the HA URL and token, signing in to 1Password,
    and the GPU packages marked `!` on an NVIDIA machine
@@ -82,5 +84,6 @@ because package installs ask for your password.
 - **Shell history:** atuin's database lives in `~/.atuin/data` and stays on the machine (sync is off).
   Per-project `.envrc` files belong to each project, not here.
 - **Third-party plugins** such as `io.voxtype.settings`; reinstall them through `omarchy plugin`.
-- **Omarchy's own files:** `*.sample` and installed `*.hook` files, and theme wallpapers.
+- **Omarchy's own files:** `*.sample` and installed `*.hook` files, and theme wallpapers. Without its wallpapers
+  a theme gets a background drawn from its colours; add your own to `~/.config/omarchy/backgrounds/<theme>/`.
 - **The Home Assistant server side** (`system_log: fire_event: true`), which lives in the private `server` repo.
