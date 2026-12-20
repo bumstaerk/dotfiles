@@ -1,0 +1,17 @@
+# atuin: only the settings that differ from the defaults.
+# Reference: https://docs.atuin.sh/configuration/config/
+
+# History stays on this machine: no atuin account, no sync.
+auto_sync = false
+# Updates come through pacman (packages.txt).
+update_check = false
+
+# Ctrl+R: compact list, fuzzy search.
+style = "compact"
+inline_height = 20
+search_mode = "fuzzy"
+
+# Enter puts the chosen command on the prompt to edit (as fzf's Ctrl+R did) instead of running it.
+enter_accept = false
+
+# secrets_filter (on by default) keeps commands containing things like GitHub or AWS tokens out of history.

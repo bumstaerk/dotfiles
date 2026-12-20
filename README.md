@@ -79,6 +79,8 @@ because package installs ask for your password.
 ## Not in here
 
 - **Secrets:** any `config.json`, including ha-logbar's token (see `.gitignore`).
+- **Shell history:** atuin's database lives in `~/.atuin/data` and stays on the machine (sync is off).
+  Per-project `.envrc` files belong to each project, not here.
 - **Third-party plugins** such as `io.voxtype.settings`; reinstall them through `omarchy plugin`.
 - **Omarchy's own files:** `*.sample` and installed `*.hook` files, and theme wallpapers.
 - **The Home Assistant server side** (`system_log: fire_event: true`), which lives in the private `server` repo.

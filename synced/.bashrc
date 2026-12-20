@@ -34,3 +34,15 @@ export PATH
 unset asdf_shims mise_shims
 command -v asdf >/dev/null && . <(asdf completion bash)
 # asdf end
+
+# direnv: load per-project env vars from .envrc (allow each one with `direnv allow`)
+command -v direnv >/dev/null && eval "$(direnv hook bash)"
+# direnv end
+
+# atuin: searchable shell history on Ctrl+R (the up arrow keeps its normal behaviour).
+# Needs bash-preexec, sourced right before atuin.
+if command -v atuin >/dev/null && [[ -f /usr/share/bash-preexec/bash-preexec.sh ]]; then
+  source /usr/share/bash-preexec/bash-preexec.sh
+  eval "$(atuin init bash --disable-up-arrow)"
+fi
+# atuin end
