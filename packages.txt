@@ -1,0 +1,72 @@
+# Packages I add on top of a stock Omarchy install.
+#   name        install from the Arch or Omarchy repos (omarchy pkg add)
+#   aur:name    install from the AUR (omarchy pkg aur add)
+#   !name       known but not installed by `bin/dotfiles install`: comes from the
+#               Omarchy installer or is specific to this machine's hardware
+# `bin/dotfiles install` installs whatever is missing.
+# `bin/dotfiles packages` lists explicitly installed packages not in this file.
+
+# Dotfiles tooling
+stow
+rsync
+
+# Dev
+github-cli
+clang
+llvm
+lazydocker
+zed
+godot
+claude-code
+claude-desktop
+openai-codex
+aur:asdf-vm
+
+# Apps
+1password
+1password-cli
+chromium
+firefox
+kdenlive
+moonlight-qt
+mpv
+obs-studio
+xournalpp
+
+# Omarchy extras
+omazed
+owe-lockfeed
+voxtype-bin
+ttf-ia-writer
+
+# This machine's hardware (NVIDIA GPU): install by hand elsewhere
+!ollama-cuda
+!nvidia-open
+!lib32-nvidia-utils
+
+# From the Omarchy installer
+!base
+!btrfs-progs
+!efibootmgr
+!gst-plugin-pipewire
+!intel-ucode
+!libpulse
+!limine
+!linux
+!linux-firmware
+!linux-headers
+!linux-omarchy
+!linux-omarchy-headers
+!mkinitcpio
+!noto-fonts-cjk
+!omarchy
+!omarchy-keyring
+!omarchy-settings
+!pipewire
+!pipewire-alsa
+!pipewire-jack
+!pipewire-pulse
+!sddm
+!sudo
+!udiskie
+!zram-generator

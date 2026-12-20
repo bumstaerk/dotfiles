@@ -4,7 +4,8 @@ My changes to an [Omarchy](https://omarchy.org) machine (Arch + Hyprland): shell
 Omarchy and Hyprland settings, and small tools that go with them.
 
 ```
-bin/dotfiles   link | unlink | diff | pull | push
+bin/dotfiles   link | unlink | diff | pull | push | install | packages
+packages.txt   packages I add on top of Omarchy
 linked/        Stow packages, symlinked into ~
   omarchy-plugins/   ~/.config/omarchy/plugins/bumstaerk.*   bar widgets (hot-reload on save)
   ha-logbar/         ~/code/ha-logbar                        Home Assistant log feed for the bar
@@ -31,6 +32,18 @@ bin/dotfiles push   # repo -> ~ (new machine); overwritten files get .bak.<time>
 
 ## Adding things
 
+To keep a new tool on every machine, record three things:
+
+1. **The package:** add it to `packages.txt` (`aur:name` for AUR packages), then run `bin/dotfiles install`.
+   `bin/dotfiles packages` lists anything installed but not recorded yet.
+2. **Its config:** if only you edit the file, make it a Stow package that mirrors its place under `~`
+   (`linked/<tool>/.config/<tool>/…`) and run `bin/dotfiles link`. If the tool or Omarchy rewrites
+   the file, add its path to `synced/paths.txt` and run `bin/dotfiles pull`.
+3. **Shell setup** (PATH, `eval "$(tool activate bash)"`, aliases): put it in `~/.bashrc`, which is synced,
+   and run `bin/dotfiles pull`.
+
+Then commit. Examples:
+
 - **A new plugin:** create it under `linked/omarchy-plugins/.config/omarchy/plugins/bumstaerk.<name>/`,
   run `bin/dotfiles link`, then put it on the bar with `omarchy bar put bumstaerk.<name>`.
 - **A new tool:** add a Stow package `linked/<tool>/` that mirrors where it lives under `~`, then run `bin/dotfiles link`.
@@ -39,8 +52,9 @@ bin/dotfiles push   # repo -> ~ (new machine); overwritten files get .bak.<time>
 ## New machine
 
 ```sh
-sudo pacman -S --needed stow rsync
+sudo pacman -S --needed stow rsync   # needed by bin/dotfiles itself
 gh repo clone bumstaerk/dotfiles ~/dotfiles && cd ~/dotfiles
+bin/dotfiles install
 bin/dotfiles link
 bin/dotfiles push
 omarchy bar put bumstaerk.ha-logs --after omarchy.tray

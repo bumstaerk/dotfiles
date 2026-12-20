@@ -5,12 +5,14 @@
 #   dotfiles diff     show how ~ differs from synced/, change nothing
 #   dotfiles pull     copy synced paths ~ -> repo (then review with git diff and commit)
 #   dotfiles push     copy synced paths repo -> ~ (overwritten files get .bak.<time>)
+#   dotfiles install  install every package in packages.txt that is missing
+#   dotfiles packages list explicitly installed packages not yet in packages.txt
 set -euo pipefail
 repo=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 linked="$repo/linked"
 synced="$repo/synced"
 
-usage() { sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 
 packages() { find "$linked" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort; }
 
@@ -33,7 +35,31 @@ sync() {
   done
 }
 
+pkgfile="$repo/packages.txt"
+pkg_lines() { sed 's/#.*//; s/[[:space:]]//g' "$pkgfile" | grep -v '^$'; }
+
+install_packages() {
+  local repo_pkgs aur_pkgs
+  mapfile -t repo_pkgs < <(pkg_lines | grep -v '^[!]' | grep -v '^aur:')
+  mapfile -t aur_pkgs < <(pkg_lines | grep '^aur:' | sed 's/^aur://')
+  if (( ${#repo_pkgs[@]} )); then omarchy pkg add "${repo_pkgs[@]}"; fi
+  if (( ${#aur_pkgs[@]} )); then omarchy pkg aur add "${aur_pkgs[@]}"; fi
+  echo "packages: all installed"
+}
+
+untracked_packages() {
+  local d=${OMARCHY_PATH:-/usr/share/omarchy}/install
+  comm -23 <(pacman -Qqe | sort) \
+    <( { cat "$d"/omarchy-base.packages "$d"/omarchy-other.packages "$d"/omarchy-x86_64-only.packages 2>/dev/null \
+           | sed 's/#.*//' | tr -s ' \t' '\n'
+         pkg_lines | sed 's/^[!]//; s/^aur://'; } | grep -v '^$' | sort -u )
+}
+
 case ${1:-} in
+  install)  install_packages ;;
+  packages) out=$(untracked_packages)
+            if [ -n "$out" ]; then echo "Installed but not in packages.txt (add them, or mark !name):"; echo "$out" | sed 's/^/  /'
+            else echo "packages.txt covers everything installed"; fi ;;
   link)   command -v stow >/dev/null || { echo "install stow first: sudo pacman -S stow" >&2; exit 1; }
           packages | xargs stow -v -d "$linked" -t "$HOME" ;;
   unlink) packages | xargs stow -v -D -d "$linked" -t "$HOME" ;;

@@ -6,3 +6,5 @@
 .config/omarchy/hooks/theme-set.d/10-owe-sync
 .config/omarchy/hooks/theme-set.d/omazed
 .config/hypr/
+.bashrc
+.config/mise/config.toml
