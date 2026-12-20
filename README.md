@@ -4,6 +4,7 @@ My changes to an [Omarchy](https://omarchy.org) machine (Arch + Hyprland): shell
 Omarchy and Hyprland settings, and small tools that go with them.
 
 ```
+bootstrap.sh   set up a fresh install (or update this one) in one go
 bin/dotfiles   link | unlink | diff | pull | push | install | packages
 packages.txt   packages I add on top of Omarchy
 linked/        Stow packages, symlinked into ~
@@ -56,19 +57,24 @@ Then commit. Examples:
 
 ## New machine
 
+After installing Omarchy, open a terminal and run:
+
 ```sh
-sudo pacman -S --needed stow rsync   # needed by bin/dotfiles itself
-gh repo clone bumstaerk/dotfiles ~/dotfiles && cd ~/dotfiles
-bin/dotfiles install
-bin/dotfiles link
-bin/dotfiles push
-omarchy bar put bumstaerk.ha-logs --after omarchy.tray
-mkdir -p ~/.config/ha-logbar
-install -m 600 linked/ha-logbar/code/ha-logbar/config.example.json ~/.config/ha-logbar/config.json
+curl -fsSL https://raw.githubusercontent.com/bumstaerk/dotfiles/main/bootstrap.sh | bash
 ```
 
-Then put the real Home Assistant URL and a long-lived access token (Profile → Security)
-into `~/.config/ha-logbar/config.json`.
+Or clone first and run `~/dotfiles/bootstrap.sh`. Either way it:
+
+1. installs git, stow and rsync, then clones the repo to `~/dotfiles` (or pulls it, if it's already there and clean)
+2. links `linked/` (`bin/dotfiles link`)
+3. installs `packages.txt` and the asdf tools (`bin/dotfiles install`)
+4. copies `synced/` into place (`bin/dotfiles push`); replaced files are kept as `.bak.<time>`
+5. puts the HA widget on the bar and creates `~/.config/ha-logbar/config.json` from the example (mode 600)
+6. lists what's left for you: `gh auth login`, the HA URL and token, signing in to 1Password,
+   and the GPU packages marked `!` on an NVIDIA machine
+
+It's safe to re-run, so it also brings an existing machine up to date. Run it in a terminal,
+because package installs ask for your password.
 
 ## Not in here
 

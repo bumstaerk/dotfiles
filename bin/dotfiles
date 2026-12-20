@@ -26,7 +26,7 @@ sync() {
     local opts=(-a --exclude-from="$synced/excludes.txt")
     case $mode in
       pull) opts+=(--delete --delete-excluded) ;;
-      push) opts+=(--backup --suffix=".bak.$stamp") ;;
+      push) opts+=(--checksum --backup --suffix=".bak.$stamp") ;;
       diff) opts+=(--dry-run --itemize-changes --delete --checksum --no-times --no-perms -O) ;;
     esac
     mkdir -p "$(dirname "$dst")"
