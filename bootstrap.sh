@@ -42,13 +42,13 @@ main() {
 
   local df="$dir/bin/dotfiles"
 
-  step "Linked config (stow): plugins, ha-logbar, ~/.tool-versions"
+  step "Linked config (stow)"
   "$df" link
 
-  step "Packages from packages.txt, then asdf tools from ~/.tool-versions"
+  step "Packages and asdf tools"
   "$df" install
 
-  step "Synced config: Omarchy, Hyprland, .bashrc, mise"
+  step "Synced config"
   "$df" push
   note "files that were replaced are kept as *.bak.<time>"
 
@@ -76,7 +76,7 @@ main() {
     done
     [ -n "$hw" ] && { echo "  - NVIDIA GPU found. If you want them: omarchy pkg add$hw"; }
   fi
-  echo "  - Open a new terminal so the new ~/.bashrc (asdf, pnpm) takes effect"
+  echo "  - Open a new terminal so the new ~/.bashrc takes effect"
   printf '%sRe-run this script any time to bring the machine up to date.%s\n' "$yellow" "$reset"
 }
 

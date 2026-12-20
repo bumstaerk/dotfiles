@@ -25,26 +25,39 @@ sync() {
     [ -e "$src" ] || { echo "skip (missing): $src" >&2; continue; }
     local opts=(-a --exclude-from="$synced/excludes.txt")
     case $mode in
-      pull) opts+=(--delete --delete-excluded) ;;
-      push) opts+=(--checksum --backup --suffix=".bak.$stamp") ;;
+      pull) opts+=(--itemize-changes --delete --delete-excluded) ;;
+      push) opts+=(--itemize-changes --checksum --backup --suffix=".bak.$stamp") ;;
       diff) opts+=(--dry-run --itemize-changes --delete --checksum --no-times --no-perms -O) ;;
     esac
     mkdir -p "$(dirname "$dst")"
     out=$(rsync "${opts[@]}" "$src" "$dst")
-    if [ -n "$out" ]; then printf '%s\n' "$out" | sed "s|^|$p: |"; fi
+    if [ "$mode" = diff ]; then
+      if [ -n "$out" ]; then printf '%s\n' "$out" | sed "s|^|$p: |"; fi
+    elif [ -n "$out" ]; then echo "    $p: updated"
+    else echo "    $p: unchanged"; fi
   done
 }
 
 pkgfile="$repo/packages.txt"
 pkg_lines() { sed 's/#.*//; s/[[:space:]]//g' "$pkgfile" | grep -v '^$'; }
 
+# Print a list as indented, wrapped words: list "label" word...
+list() { local label=$1; shift; (( $# )) || return 0; printf '  %s (%d):\n' "$label" $#; echo "$*" | fold -s -w 76 | sed 's/^/    /'; }
+
 install_packages() {
-  local repo_pkgs aur_pkgs
+  local repo_pkgs aur_pkgs have=() missing=() p
   mapfile -t repo_pkgs < <(pkg_lines | grep -v '^[!]' | grep -v '^aur:')
   mapfile -t aur_pkgs < <(pkg_lines | grep '^aur:' | sed 's/^aur://')
-  if (( ${#repo_pkgs[@]} )); then omarchy pkg add "${repo_pkgs[@]}"; fi
-  if (( ${#aur_pkgs[@]} )); then omarchy pkg aur add "${aur_pkgs[@]}"; fi
-  echo "packages: all installed"
+  for p in "${repo_pkgs[@]}" "${aur_pkgs[@]}"; do
+    if pacman -Q "$p" >/dev/null 2>&1; then have+=("$p"); else missing+=("$p"); fi
+  done
+  echo "Packages from packages.txt:"
+  list "already installed" "${have[@]}"
+  list "installing" "${missing[@]}"
+  if (( ${#missing[@]} )); then
+    if (( ${#repo_pkgs[@]} )); then omarchy pkg add "${repo_pkgs[@]}"; fi
+    if (( ${#aur_pkgs[@]} )); then omarchy pkg aur add "${aur_pkgs[@]}"; fi
+  fi
   install_asdf_tools
 }
 
@@ -55,8 +68,9 @@ install_asdf_tools() {
   for tool in $(sed 's/#.*//' "$tv" | awk 'NF {print $1}'); do
     asdf plugin list 2>/dev/null | grep -qx "$tool" || asdf plugin add "$tool"
   done
-  (cd "$HOME" && asdf install)
-  echo "asdf: tools from ~/.tool-versions installed"
+  echo "asdf tools from ~/.tool-versions:"
+  sed 's/#.*//' "$tv" | awk 'NF {printf "    %s %s\n", $1, $2}'
+  (cd "$HOME" && asdf install) 2>&1 | sed "s/^/    /"
 }
 
 untracked_packages() {
@@ -73,8 +87,15 @@ case ${1:-} in
             if [ -n "$out" ]; then echo "Installed but not in packages.txt (add them, or mark !name):"; echo "$out" | sed 's/^/  /'
             else echo "packages.txt covers everything installed"; fi ;;
   link)   command -v stow >/dev/null || { echo "install stow first: sudo pacman -S stow" >&2; exit 1; }
-          packages | xargs stow -v -d "$linked" -t "$HOME" ;;
+          echo "Linking packages from linked/:"
+          for p in $(packages); do
+            out=$(stow -v -d "$linked" -t "$HOME" "$p" 2>&1)
+            if printf '%s' "$out" | grep -q '^LINK'; then echo "    $p: linked"; printf '%s\n' "$out" | grep '^LINK' | sed 's/^/      /'
+            else echo "    $p: already linked"; fi
+          done ;;
   unlink) packages | xargs stow -v -D -d "$linked" -t "$HOME" ;;
-  diff|pull|push) sync "$1" ;;
+  push) echo "Copying synced/ into ~:"; sync push ;;
+  pull) echo "Copying ~ into synced/:"; sync pull ;;
+  diff) sync diff ;;
   *) usage ;;
 esac
