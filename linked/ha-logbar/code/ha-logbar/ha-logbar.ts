@@ -1,12 +1,13 @@
 // ha-logbar: Home Assistant system_log feed for a status bar + desktop toasts.
-// stdout: one JSON object per line ({ text, tooltip, class }) — nothing else.
+// stdout: one JSON object per line ({ text, tooltip, class, url }) — nothing else.
 // stderr: debug output.
 // Run with Node >= 22.18 (type stripping): node ha-logbar.ts
+// Change the Home Assistant address: node ha-logbar.ts --set-url http://192.168.1.10:8123
 
-import { readFileSync, appendFileSync, mkdirSync } from "node:fs";
+import { readFileSync, appendFileSync, mkdirSync, writeFileSync, renameSync, existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
 
 type Config = {
   url: string;
@@ -65,6 +66,44 @@ function loadConfig(): Config | null {
   }
 }
 
+// Writes a new url into the config and keeps every other key (the token too).
+// Accepts "192.168.1.10:8123" as well as a full http(s) URL.
+function setUrl(input: string): void {
+  const fail = (why: string) => {
+    console.error(why);
+    process.exit(1);
+  };
+  let text = input.trim();
+  if (!text) fail("No address given.");
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) text = `http://${text}`;
+  let u: URL;
+  try {
+    u = new URL(text);
+  } catch {
+    return fail(`"${input.trim()}" is not a valid address.`);
+  }
+  if (u.protocol !== "http:" && u.protocol !== "https:") fail("The address must start with http:// or https://.");
+  if (u.username || u.password || u.search || u.hash) fail("Give just the address, like http://192.168.1.10:8123.");
+  const url = `${u.protocol}//${u.host}${u.pathname.replace(/\/+$/, "")}`;
+
+  let raw: Record<string, unknown> = {};
+  if (existsSync(CONFIG_PATH)) {
+    try {
+      raw = JSON.parse(readFileSync(CONFIG_PATH, "utf8"));
+    } catch (e) {
+      return fail(`${CONFIG_PATH} is not valid JSON, fix it by hand: ${(e as Error).message}`);
+    }
+  } else {
+    raw = { token: PLACEHOLDER, minToastLevel: "WARNING", ignore: [], tooltipLines: 10 };
+  }
+  raw.url = url;
+  mkdirSync(dirname(CONFIG_PATH), { recursive: true });
+  const tmp = `${CONFIG_PATH}.tmp`;
+  writeFileSync(tmp, JSON.stringify(raw, null, 2) + "\n", { mode: 0o600 });
+  renameSync(tmp, CONFIG_PATH);
+  console.log(url);
+}
+
 function wsUrl(base: string): string {
   const u = base.replace(/\/+$/, "").replace(/^http(s?):\/\//i, (_m, s) => `ws${s}://`);
   return `${u}/api/websocket`;
@@ -80,7 +119,7 @@ function render(): void {
   const body = recent.length ? recent.slice(0, cfg?.tooltipLines ?? 10).join("\n") : "(no log entries yet)";
   const tooltip = pango(`${header}\n\n${body}`);
   try {
-    process.stdout.write(JSON.stringify({ text, tooltip, class: cls }) + "\n");
+    process.stdout.write(JSON.stringify({ text, tooltip, class: cls, url: cfg?.url ?? "" }) + "\n");
   } catch {
     process.exit(0);
   }
@@ -261,5 +300,9 @@ function connect(): void {
   });
 }
 
-render(); // offline state immediately
-connect();
+if (process.argv[2] === "--set-url") {
+  setUrl(process.argv[3] ?? "");
+} else {
+  render(); // offline state immediately
+  connect();
+}

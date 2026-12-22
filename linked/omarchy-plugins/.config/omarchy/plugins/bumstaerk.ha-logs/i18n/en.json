@@ -1,4 +1,11 @@
 {
-  "tooltip.notRunning": "ha-logbar is not running (restarting…)",
-  "hint": "Left-click: mark as seen · Right-click: open log"
+  "notRunning": "ha-logbar is not running (restarting…)",
+  "noEntries": "No log entries yet",
+  "markSeen": "Mark as seen",
+  "openLog": "Open log",
+  "address": "Address",
+  "save": "Save",
+  "saving": "Saving…",
+  "saved": "Saved. Connecting to %1…",
+  "saveFailed": "Could not save the address."
 }

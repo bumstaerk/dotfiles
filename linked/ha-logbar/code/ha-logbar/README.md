@@ -28,6 +28,10 @@ Debug output goes to stderr.
    ```
    The config is re-read on every reconnect.
 
+   To change only the address, use the address field in the widget's panel, or run
+   `node ha-logbar.ts --set-url 192.168.1.10:8123`. That rewrites `url` and keeps the token
+   and every other key.
+
 ## Behaviour
 
 - `ignore`: an entry is skipped if any substring matches the logger name or the message.
@@ -43,8 +47,10 @@ Debug output goes to stderr.
 
 The `bumstaerk.ha-logs` shell plugin (`linked/omarchy-plugins/` in the dotfiles repo) runs this
 script, colours the icon from the theme (yellow for warnings, red for errors, dimmed when
-offline), and restarts the script 5s after it exits. Left-click marks entries as seen by
-sending SIGUSR1 to its own child process. Right-click opens the log in a terminal.
+offline), and restarts the script 5s after it exits. Left-click opens a panel with the recent
+entries, "Mark as seen" and "Open log" buttons, and an address field: type a new Home Assistant
+address, press Enter or Save, and it reconnects. Middle-click marks entries as seen by sending
+SIGUSR1 to its own child process. Right-click opens the log in a terminal.
 
 This folder is stow-linked from `~/dotfiles/linked/ha-logbar/code/ha-logbar`.
 
