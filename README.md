@@ -5,15 +5,17 @@ Omarchy and Hyprland settings, and small tools that go with them.
 
 ```
 bootstrap.sh   set up a fresh install (or update this one) in one go
-bin/dotfiles   link | unlink | diff | pull | push | install | packages
+bin/dotfiles   link | unlink | diff | pull | push | install | packages | machine
 packages.txt   packages I add on top of Omarchy
 linked/        Stow packages, symlinked into ~
   omarchy-plugins/   ~/.config/omarchy/plugins/bumstaerk.*   bar widgets (hot-reload on save)
   ha-logbar/         ~/code/ha-logbar                        Home Assistant log feed for the bar
+  hypr/              ~/.config/hypr/personal                 my Hyprland settings, plus one file per machine
 synced/        Files Omarchy rewrites itself, copied instead of linked
   paths.txt          which paths under ~ are tracked
   excludes.txt       what is never copied (backups, wallpapers)
   omarchy-theme      the theme to use: pull records it, push sets it
+  omarchy-migration  the newest Omarchy migration at the last pull
 ```
 
 ## Linked vs synced
@@ -22,8 +24,7 @@ synced/        Files Omarchy rewrites itself, copied instead of linked
 repo is editing the live config.
 
 **synced/** holds files Omarchy writes itself. `shell.json` is saved through a temp file
-and a rename (for example by `omarchy bar put`), `omarchy hyprland …` rewrites
-`monitors.lua`, and `omarchy refresh` copies defaults over your files. Each of those
+and a rename (for example by `omarchy bar put`), and `omarchy refresh` copies defaults over your files. Each of those
 replaces a symlink with a plain file, so these files are copied instead:
 
 ```sh
@@ -31,6 +32,21 @@ bin/dotfiles diff   # what changed in ~ since the last pull
 bin/dotfiles pull   # ~ -> repo, then git diff and commit
 bin/dotfiles push   # repo -> ~ (new machine); overwritten files get .bak.<time>
 ```
+
+`push` warns when Omarchy has newer migrations for these files than the repo's copies. A new
+install won't run them for you, so update the older machine, `pull` there and commit first.
+
+## Hyprland, desktop and laptop
+
+Omarchy's own files in `~/.config/hypr` are not tracked, so its updates keep them current. My
+settings are in `linked/hypr/.config/hypr/personal/`:
+
+- `main.lua` is shared by every machine.
+- `machines/laptop.lua` and `machines/desktop.lua` hold what differs, such as monitors.
+
+`bin/dotfiles link` adds one line to `~/.config/hypr/hyprland.lua` that loads `main.lua`, and picks
+laptop or desktop the first time. `bin/dotfiles machine desktop` changes it. After
+`omarchy refresh hyprland`, run `link` again to put the line back.
 
 ## Adding things
 

@@ -6,15 +6,87 @@
 #   dotfiles pull     copy synced paths ~ -> repo, and record the current Omarchy theme
 #   dotfiles push     copy synced paths repo -> ~ (overwritten files get .bak.<time>), set the theme
 #   dotfiles install  install missing packages from packages.txt, then asdf tools from ~/.tool-versions
+#   dotfiles machine  show which machine file is used; `machine laptop|desktop` changes it
 #   dotfiles packages list explicitly installed packages not yet in packages.txt
 set -euo pipefail
 repo=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 linked="$repo/linked"
 synced="$repo/synced"
 
-usage() { sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 
 packages() { find "$linked" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort; }
+
+# Stow links a whole folder when it doesn't exist under ~ yet, so on a new machine all
+# of ~/code would become a link into this repo. Create the folders above each package's
+# own folder first, so only that own folder is linked.
+make_parents() {
+  local root="$linked/$1" dir kept="" parent real
+  while read -r dir; do
+    if [ -n "$kept" ] && [[ $dir == "$kept"/* ]]; then continue; fi
+    kept=$dir
+    [[ $dir == */* ]] || continue
+    parent="$HOME/${dir%/*}"
+    mkdir -p "$parent" || return 1
+    real=$(readlink -f "$parent")
+    if [[ $real/ == "$repo"/* ]]; then
+      echo "    $1: FAILED" >&2
+      echo "      $parent is a link into this repo ($real)." >&2
+      echo "      Run 'dotfiles unlink', move anything that isn't part of the repo out of there, then link again." >&2
+      return 1
+    fi
+  done < <(find "$root" -mindepth 2 -type f -printf '%P\n' | sed 's|/[^/]*$||' | LC_ALL=C sort -u)
+}
+
+# Which file in linked/hypr/.config/hypr/personal/machines/ this machine uses. Kept
+# outside the repo, and picked by whether this is a laptop the first time.
+machine_file="$HOME/.config/dotfiles/machine"
+set_machine() {
+  local want=${1:-} dir="$linked/hypr/.config/hypr/personal/machines"
+  if [ -z "$want" ] && [ -s "$machine_file" ]; then echo "Machine: $(cat "$machine_file")"; return 0; fi
+  if [ -z "$want" ]; then if omarchy-hw-laptop; then want=laptop; else want=desktop; fi; fi
+  [ -f "$dir/$want.lua" ] || { echo "no such machine: $want (have: $(cd "$dir" && ls -- *.lua | sed 's/\.lua$//' | xargs))" >&2; return 1; }
+  mkdir -p "$(dirname "$machine_file")"
+  echo "$want" > "$machine_file"
+  echo "Machine: $want (saved in $machine_file)"
+}
+
+# Load personal/main.lua from Omarchy's hyprland.lua, before the line that applies the
+# monitor panel's choices, so those still win. `omarchy refresh hyprland` removes the
+# line; running link again puts it back.
+hook_hyprland() {
+  local conf="$HOME/.config/hypr/hyprland.lua" before='require("default.hypr.toggles")'
+  local line='require("default.hypr.require_optional").module("hypr.personal.main") -- added by dotfiles'
+  [ -f "$conf" ] || { echo "No $conf: my Hyprland settings are not loaded" >&2; return 1; }
+  if grep -qF 'hypr.personal.main' "$conf"; then echo "Hyprland: already loads personal/main.lua"; return 0; fi
+  if ! grep -qxF "$before" "$conf"; then
+    echo "Could not find '$before' in $conf. Add this line after the hypr.* requires:" >&2
+    echo "  $line" >&2; return 1
+  fi
+  cp "$conf" "$conf.bak.$(date +%s)"
+  sed -i "s|^$before\$|$line\n&|" "$conf"
+  echo "Hyprland: now loads personal/main.lua"
+}
+
+# Omarchy updates synced files with migrations, and a new install counts every current
+# migration as done. So a file copied from the repo misses the migrations written after
+# the last pull. pull records the newest one; push names the later ones that matter.
+migration_file="$synced/omarchy-migration"
+migrations="${OMARCHY_PATH:-/usr/share/omarchy}/migrations"
+
+pull_migration() {
+  local now; now=$(find "$HOME/.local/state/omarchy/migrations" -maxdepth 1 -name '*.sh' -printf '%f\n' 2>/dev/null | sort -n | tail -1)
+  if [ -n "$now" ]; then echo "${now%.sh}" > "$migration_file"; fi
+}
+
+check_migrations() {
+  local since f names; since=$(cat "$migration_file" 2>/dev/null || echo 0)
+  names=$(grep -vE '^\s*(#|$)' "$synced/paths.txt" | sed -E 's|/$||; s|.*/([^/]+/[^/]+)$|\1|; s|\.|\\.|g' | paste -sd'|')'|omarchy-bar |omarchy-dock '
+  for f in "$migrations"/*.sh; do
+    [ -f "$f" ] && (( $(basename "$f" .sh) > since )) && grep -qE "$names" "$f" || continue
+    echo "    warning: newer than the repo's copies: $(grep -m1 '^echo' "$f" | sed 's/^echo //') ($f)" >&2
+  done
+}
 
 sync() {
   local mode=$1 stamp p live copy src dst out
@@ -102,19 +174,27 @@ push_theme() {
 
 case ${1:-} in
   install)  install_packages ;;
+  machine)  set_machine "${2:-}" ;;
   packages) out=$(untracked_packages)
             if [ -n "$out" ]; then echo "Installed but not in packages.txt (add them, or mark !name):"; echo "$out" | sed 's/^/  /'
             else echo "packages.txt covers everything installed"; fi ;;
   link)   command -v stow >/dev/null || { echo "install stow first: sudo pacman -S stow" >&2; exit 1; }
+          failed=0
           echo "Linking packages from linked/:"
           for p in $(packages); do
-            out=$(stow -v -d "$linked" -t "$HOME" "$p" 2>&1)
+            make_parents "$p" || { failed=1; continue; }
+            if ! out=$(stow -v -d "$linked" -t "$HOME" "$p" 2>&1); then
+              echo "    $p: FAILED" >&2; printf '%s\n' "$out" | sed 's/^/      /' >&2; failed=1; continue
+            fi
             if printf '%s' "$out" | grep -q '^LINK'; then echo "    $p: linked"; printf '%s\n' "$out" | grep '^LINK' | sed 's/^/      /'
             else echo "    $p: already linked"; fi
-          done ;;
+          done
+          set_machine
+          hook_hyprland || failed=1
+          if (( failed )); then echo "Some links failed: move the files named above out of the way, then run link again." >&2; exit 1; fi ;;
   unlink) packages | xargs stow -v -D -d "$linked" -t "$HOME" ;;
-  push) echo "Copying synced/ into ~:"; sync push; push_theme ;;
-  pull) echo "Copying ~ into synced/:"; sync pull; pull_theme ;;
+  push) echo "Copying synced/ into ~:"; check_migrations; sync push; push_theme ;;
+  pull) echo "Copying ~ into synced/:"; sync pull; pull_theme; pull_migration ;;
   diff) sync diff
         want=$(cat "$theme_file" 2>/dev/null || true); now=$(current_theme)
         if [ -n "$want" ] && [ "$want" != "$now" ]; then echo "theme: repo has $want, current is $now"; fi ;;
