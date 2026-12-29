@@ -56,9 +56,13 @@ Then commit. Examples:
 - **Herdr:** the terminal `herdr` has its `config.toml` linked from `linked/herdr/`. The desktop app rewrites its
   files, so `~/.config/herdr-app` is synced: `keys.json`, `settings.json`, and the layouts, themes and mods added on
   top of what Herdr ships (the Omarchy layout from [shafiqimtiaz/herdr-omarchy](https://github.com/shafiqimtiaz/herdr-omarchy),
-  `jira`, `spaces-agents` and `prompt-pane` from [enchang1017/herdr-mod](https://github.com/enchang1017/herdr-mod), and `herdr-nvim`).
+  `jira`, `spaces-agents` and `prompt-pane` from [enchang1017/herdr-mod](https://github.com/enchang1017/herdr-mod)).
+  [herdr-nvim](https://github.com/ChmaraX/herdr-nvim) is not copied: its mods hold a downloaded program, so `bootstrap.sh`
+  runs its installer after the synced config is in place.
   After adding a mod, add its `mods/<name>/` to `synced/paths.txt` (globs work) and run `bin/dotfiles pull`.
   On a new machine pick the layout with `ctrl-shift-l`; the `jira` mod needs Atlassian's `acli` signed in.
+- **Neovim:** `~/.config/nvim` is synced whole, since Omarchy's updates and lazy.nvim (`lazy-lock.json`) write there too.
+  Plugins themselves are downloaded again by lazy.nvim on first start.
 - **Another Omarchy-managed file:** add its path to `synced/paths.txt`, then run `bin/dotfiles pull`.
 
 ## New machine
@@ -77,8 +81,9 @@ Or clone first and run `~/dotfiles/bootstrap.sh`. Either way it:
 4. installs the [Herdr](https://herdr.dev) desktop app with its own installer (the `herdr` package is only the terminal one)
 5. copies `synced/` into place and sets the Omarchy theme from `synced/omarchy-theme` (`bin/dotfiles push`);
    replaced files are kept as `.bak.<time>`
-6. installs the Home Assistant bar plugin ([konradk/hass](https://github.com/konradk/hass)) and puts it on the bar
-7. lists what's left for you: `gh auth login`, the HA URL and token (`omarchy-shell hass settings`), signing in to 1Password,
+6. installs herdr-nvim into the Herdr app with its own installer
+7. installs the Home Assistant bar plugin ([konradk/hass](https://github.com/konradk/hass)) and puts it on the bar
+8. lists what's left for you: `gh auth login`, the HA URL and token (`omarchy-shell hass settings`), signing in to 1Password,
    and the GPU packages marked `!` on an NVIDIA machine
 
 It's safe to re-run, so it also brings an existing machine up to date. Run it in a terminal,

@@ -691,7 +691,12 @@
                           "id": "files",
                           "type": "block",
                           "content": {
-                            "mod": "omarchy-files"
+                            "mod": "herdr-nvim",
+                            "props": {
+                              "replaces": {
+                                "mod": "omarchy-files"
+                              }
+                            }
                           }
                         },
                         {
@@ -771,5 +776,18 @@
   ],
   "preview": "layouts/omarchy.svg",
   "terminal_menu": "omarchy-menu",
-  "toast": "omarchy-toast"
+  "toast": "omarchy-toast",
+  "floating": [
+    {
+      "id": "herdr-nvim-sync",
+      "content": {
+        "mod": "herdr-nvim",
+        "props": {
+          "role": "sync"
+        }
+      },
+      "edge": "bottom",
+      "align": "end"
+    }
+  ]
 }

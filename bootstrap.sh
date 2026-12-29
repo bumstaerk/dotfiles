@@ -59,6 +59,14 @@ main() {
   "$df" push
   note "files that were replaced are kept as *.bak.<time>"
 
+  step "herdr-nvim (Neovim inside the Herdr app)"
+  if [ -x "$HOME/.config/herdr-app/mods/herdr-nvim/bin/herdr-nvim" ]; then
+    note "already installed"
+  else
+    curl -fsSL https://raw.githubusercontent.com/ChmaraX/herdr-nvim/main/install.sh | sh -s -- --app ||
+      note "not installed: open Herdr once, then re-run this script"
+  fi
+
   step "Home Assistant widget (konradk/hass)"
   if [ -d "$HOME/.config/omarchy/plugins/hass" ]; then
     note "already installed"
