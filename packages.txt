@@ -14,6 +14,7 @@ rsync
 atuin
 bash-preexec
 direnv
+herdr
 
 # Dev
 github-cli
@@ -37,6 +38,7 @@ moonlight-qt
 mpv
 obs-studio
 xournalpp
+aur:orca-slicer-bin
 
 # Omarchy extras
 omazed

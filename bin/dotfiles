@@ -17,9 +17,12 @@ usage() { sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 packages() { find "$linked" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort; }
 
 sync() {
-  local mode=$1 stamp p live copy src dst out
+  local mode=$1 stamp base pat p live copy src dst out
   stamp=$(date +%s)
-  grep -vE '^\s*(#|$)' "$synced/paths.txt" | while read -r p; do
+  # A path may be a glob (mods/omarchy-*/): it is expanded where the files come from.
+  if [ "$mode" = push ]; then base=$synced; else base=$HOME; fi
+  grep -vE '^\s*(#|$)' "$synced/paths.txt" | while read -r pat; do
+   for p in $(cd "$base" && compgen -G "$pat" || echo "$pat"); do
     live="$HOME/$p"; copy="$synced/$p"
     if [ "$mode" = push ]; then src=$copy; dst=$live; else src=$live; dst=$copy; fi
     [ -e "$src" ] || { echo "skip (missing): $src" >&2; continue; }
@@ -35,6 +38,7 @@ sync() {
       if [ -n "$out" ]; then printf '%s\n' "$out" | sed "s|^|$p: |"; fi
     elif [ -n "$out" ]; then echo "    $p: updated"
     else echo "    $p: unchanged"; fi
+   done
   done
 }
 

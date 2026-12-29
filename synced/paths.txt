@@ -9,3 +9,18 @@
 .bashrc
 .config/mise/config.toml
 .config/zed/settings.json
+
+# Herdr desktop app: my keys and settings, and the layouts, themes and mods added on
+# top of the ones Herdr ships (those it restores itself). Not its state (view.json,
+# shared.json, data/). A mod removed from ~ has to be removed from synced/ by hand.
+.config/herdr-app/keys.json
+.config/herdr-app/settings.json
+.config/herdr-app/layouts/omarchy.json
+.config/herdr-app/layouts/omarchy.svg
+.config/herdr-app/layouts/spaces-agents.json
+.config/herdr-app/themes/
+.config/herdr-app/mods/omarchy-*/
+.config/herdr-app/mods/herdr-nvim*/
+.config/herdr-app/mods/jira/
+.config/herdr-app/mods/spaces-agents/
+.config/herdr-app/mods/prompt-pane/

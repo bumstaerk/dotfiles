@@ -1,2 +1,4 @@
 *.bak*
 backgrounds/
+gpui-kit.d.ts
+jsconfig.json

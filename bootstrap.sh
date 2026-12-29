@@ -48,6 +48,13 @@ main() {
   step "Packages and asdf tools"
   "$df" install
 
+  step "Herdr desktop app"
+  if [ -x "$HOME/.local/bin/herdr-app" ]; then
+    note "already installed"
+  else
+    curl -fsSL https://releases.herdr.dev/app/install.sh | sh
+  fi
+
   step "Synced config"
   "$df" push
   note "files that were replaced are kept as *.bak.<time>"

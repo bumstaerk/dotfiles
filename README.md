@@ -53,6 +53,12 @@ Then commit. Examples:
 - **A new plugin:** create it under `linked/omarchy-plugins/.config/omarchy/plugins/bumstaerk.<name>/`,
   run `bin/dotfiles link`, then put it on the bar with `omarchy bar put bumstaerk.<name>`.
 - **A new tool:** add a Stow package `linked/<tool>/` that mirrors where it lives under `~`, then run `bin/dotfiles link`.
+- **Herdr:** the terminal `herdr` has its `config.toml` linked from `linked/herdr/`. The desktop app rewrites its
+  files, so `~/.config/herdr-app` is synced: `keys.json`, `settings.json`, and the layouts, themes and mods added on
+  top of what Herdr ships (the Omarchy layout from [shafiqimtiaz/herdr-omarchy](https://github.com/shafiqimtiaz/herdr-omarchy),
+  `jira`, `spaces-agents` and `prompt-pane` from [enchang1017/herdr-mod](https://github.com/enchang1017/herdr-mod), and `herdr-nvim`).
+  After adding a mod, add its `mods/<name>/` to `synced/paths.txt` (globs work) and run `bin/dotfiles pull`.
+  On a new machine pick the layout with `ctrl-shift-l`; the `jira` mod needs Atlassian's `acli` signed in.
 - **Another Omarchy-managed file:** add its path to `synced/paths.txt`, then run `bin/dotfiles pull`.
 
 ## New machine
@@ -68,10 +74,11 @@ Or clone first and run `~/dotfiles/bootstrap.sh`. Either way it:
 1. installs git, stow and rsync, then clones the repo to `~/dotfiles` (or pulls it, if it's already there and clean)
 2. links `linked/` (`bin/dotfiles link`)
 3. installs `packages.txt` and the asdf tools (`bin/dotfiles install`)
-4. copies `synced/` into place and sets the Omarchy theme from `synced/omarchy-theme` (`bin/dotfiles push`);
+4. installs the [Herdr](https://herdr.dev) desktop app with its own installer (the `herdr` package is only the terminal one)
+5. copies `synced/` into place and sets the Omarchy theme from `synced/omarchy-theme` (`bin/dotfiles push`);
    replaced files are kept as `.bak.<time>`
-5. installs the Home Assistant bar plugin ([konradk/hass](https://github.com/konradk/hass)) and puts it on the bar
-6. lists what's left for you: `gh auth login`, the HA URL and token (`omarchy-shell hass settings`), signing in to 1Password,
+6. installs the Home Assistant bar plugin ([konradk/hass](https://github.com/konradk/hass)) and puts it on the bar
+7. lists what's left for you: `gh auth login`, the HA URL and token (`omarchy-shell hass settings`), signing in to 1Password,
    and the GPU packages marked `!` on an NVIDIA machine
 
 It's safe to re-run, so it also brings an existing machine up to date. Run it in a terminal,
@@ -84,5 +91,7 @@ because package installs ask for your password.
   Per-project `.envrc` files belong to each project, not here.
 - **Third-party plugins** such as `io.voxtype.settings`; reinstall them through `omarchy plugin`.
   The exception is `hass`, which `bootstrap.sh` installs.
+- **Herdr's state and wallpapers:** open spaces and tabs, mod caches (`data/`, including the Jira board choice)
+  and `backgrounds/`. On Omarchy the layout follows the desktop wallpaper anyway.
 - **Omarchy's own files:** `*.sample` and installed `*.hook` files, and theme wallpapers. Without its wallpapers
   a theme gets a background drawn from its colours; add your own to `~/.config/omarchy/backgrounds/<theme>/`.
