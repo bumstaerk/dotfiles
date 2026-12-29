@@ -93,6 +93,16 @@
     "position": "top"
   },
   "dock": {
+    "pinned": [
+      "folio",
+      "omarchy-browser",
+      "omawrite",
+      "omarchy-terminal",
+      "omacalc",
+      "cliamp",
+      "Game Vibes",
+      "omarchy-agent"
+    ],
     "visibility": "hidden"
   },
   "idle": {
