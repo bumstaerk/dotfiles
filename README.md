@@ -1,15 +1,14 @@
 # dotfiles
 
-My changes to an [Omarchy](https://omarchy.org) machine (Arch + Hyprland): shell plugins,
-Omarchy and Hyprland settings, and small tools that go with them.
+My changes to an [Omarchy](https://omarchy.org) machine (Arch + Hyprland): Omarchy and
+Hyprland settings, and config for the tools that go with them.
 
 ```
 bootstrap.sh   set up a fresh install (or update this one) in one go
 bin/dotfiles   link | unlink | diff | pull | push | install | packages
 packages.txt   packages I add on top of Omarchy
 linked/        Stow packages, symlinked into ~
-  omarchy-plugins/   ~/.config/omarchy/plugins/bumstaerk.*   bar widgets (hot-reload on save)
-  ha-logbar/         ~/code/ha-logbar                        Home Assistant log feed for the bar
+  asdf/, atuin/, herdr/   config for those tools
 synced/        Files Omarchy rewrites itself, copied instead of linked
   paths.txt          which paths under ~ are tracked
   excludes.txt       what is never copied (backups, wallpapers)
@@ -71,8 +70,8 @@ Or clone first and run `~/dotfiles/bootstrap.sh`. Either way it:
 3. installs `packages.txt` and the asdf tools (`bin/dotfiles install`)
 4. copies `synced/` into place and sets the Omarchy theme from `synced/omarchy-theme` (`bin/dotfiles push`);
    replaced files are kept as `.bak.<time>`
-5. puts the HA widget on the bar and creates `~/.config/ha-logbar/config.json` from the example (mode 600)
-6. lists what's left for you: `gh auth login`, the HA URL and token, signing in to 1Password,
+5. installs the Home Assistant bar plugin ([konradk/hass](https://github.com/konradk/hass)) and puts it on the bar
+6. lists what's left for you: `gh auth login`, the HA URL and token (`omarchy-shell hass settings`), signing in to 1Password,
    and the GPU packages marked `!` on an NVIDIA machine
 
 It's safe to re-run, so it also brings an existing machine up to date. Run it in a terminal,
@@ -80,10 +79,10 @@ because package installs ask for your password.
 
 ## Not in here
 
-- **Secrets:** any `config.json`, including ha-logbar's token (see `.gitignore`).
+- **Secrets:** any `config.json` (see `.gitignore`). The Home Assistant token lives in the system keyring.
 - **Shell history:** atuin's database lives in `~/.atuin/data` and stays on the machine (sync is off).
   Per-project `.envrc` files belong to each project, not here.
 - **Third-party plugins** such as `io.voxtype.settings`; reinstall them through `omarchy plugin`.
+  The exception is `hass`, which `bootstrap.sh` installs.
 - **Omarchy's own files:** `*.sample` and installed `*.hook` files, and theme wallpapers. Without its wallpapers
   a theme gets a background drawn from its colours; add your own to `~/.config/omarchy/backgrounds/<theme>/`.
-- **The Home Assistant server side** (`system_log: fire_event: true`), which lives in the private `server` repo.

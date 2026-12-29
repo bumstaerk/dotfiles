@@ -52,21 +52,20 @@ main() {
   "$df" push
   note "files that were replaced are kept as *.bak.<time>"
 
-  step "Home Assistant log widget"
-  omarchy bar put bumstaerk.ha-logs --after omarchy.tray >/dev/null && note "on the bar"
-  local hacfg="$HOME/.config/ha-logbar/config.json"
-  if [ ! -f "$hacfg" ]; then
-    mkdir -p "$(dirname "$hacfg")"
-    install -m 600 "$dir/linked/ha-logbar/code/ha-logbar/config.example.json" "$hacfg"
-    note "created $hacfg from the example (mode 600)"
+  step "Home Assistant widget (konradk/hass)"
+  if [ -d "$HOME/.config/omarchy/plugins/hass" ]; then
+    note "already installed"
+  else
+    omarchy plugin add https://github.com/konradk/hass.git --enable --yes
   fi
+  omarchy bar put hass --after omarchy.tray >/dev/null && note "on the bar"
 
   step "Done. Left for you:"
   if ! gh auth status >/dev/null 2>&1; then
     echo "  - Sign in to GitHub: gh auth login"
   fi
-  if grep -q PASTE_LONG_LIVED_ACCESS_TOKEN_HERE "$hacfg" 2>/dev/null; then
-    echo "  - Home Assistant: put the real URL and a long-lived token (Profile → Security) in $hacfg"
+  if omarchy-shell hass status 2>/dev/null | grep -q 'configured=false'; then
+    echo "  - Home Assistant: run 'omarchy-shell hass settings' and paste the URL and a long-lived token (Profile → Security)"
   fi
   echo "  - Sign in to 1Password, and to anything else that needs an account"
   if lspci 2>/dev/null | grep -qi nvidia; then
