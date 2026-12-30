@@ -112,6 +112,26 @@ private keys stay in the vault and each use is approved in 1Password. On a new m
 3. Check it: `SSH_AUTH_SOCK=~/.1password/agent.sock ssh-add -l` lists the keys, and `ssh -T work-az` asks for
    approval in 1Password.
 
+**Pinning a host to one key.** With several keys in 1Password, ssh offers them one after another, and each may bring
+up an approval prompt. To make a host ask for one key only, save that key's public half next to the config and point
+the host at it. The private key never leaves 1Password; the `.pub` file only tells ssh which one to ask for.
+
+```sh
+# list the keys the agent offers, then save the one you want by its title
+SSH_AUTH_SOCK=~/.1password/agent.sock ssh-add -L
+SSH_AUTH_SOCK=~/.1password/agent.sock ssh-add -L | grep ' <title>$' > ~/.ssh/<name>.pub
+```
+
+```
+Host <host>
+    IdentityFile ~/.ssh/<name>.pub
+    IdentitiesOnly yes
+```
+
+`work-az` in the tracked config is pinned this way, so a new machine needs `~/.ssh/work-az.pub` saved as above before
+Azure DevOps works. Hosts on a private network are pinned the same way in `~/.ssh/config.local`, which is not tracked:
+on a new machine, write that file and its `.pub` files again, or skip it and pick the right key in the 1Password prompt.
+
 `SSH_AUTH_SOCK` itself still points at Omarchy's gcr-ssh-agent (`~/.config/environment.d/90-gcr-ssh-agent.conf`), so
 `ssh`, `git` and `scp` use 1Password through the config file, while a plain `ssh-add` talks to gcr.
 
