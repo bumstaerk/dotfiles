@@ -31,6 +31,7 @@ aur:asdf-vm
 # Apps
 1password
 1password-cli
+blender
 chromium
 firefox
 kdenlive
