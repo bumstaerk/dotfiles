@@ -18,6 +18,8 @@ herdr
 
 # Dev
 github-cli
+cloudflare-cli
+bind
 clang
 llvm
 lazydocker
@@ -26,7 +28,12 @@ godot
 claude-code
 claude-desktop
 openai-codex
+openai-codex-desktop
 aur:asdf-vm
+
+# Services (bootstrap.sh enables syncthing as a user service)
+syncthing
+tailscale
 
 # Apps
 1password

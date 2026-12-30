@@ -10,6 +10,11 @@
 .config/mise/config.toml
 .config/zed/settings.json
 
+# Git: aliases and behaviour, name and email (omarchy setup git writes here). No tokens:
+# the credential helper is gh, which keeps its login in the keyring.
+.config/git/config
+.config/git/ignore
+
 # Herdr desktop app: my keys and settings, and the layouts, themes and mods added on
 # top of the ones Herdr ships (those it restores itself). Not its state (view.json,
 # shared.json, data/). A mod removed from ~ has to be removed from synced/ by hand.

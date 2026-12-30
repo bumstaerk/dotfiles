@@ -48,6 +48,14 @@ main() {
   step "Packages and asdf tools"
   "$df" install
 
+  step "Syncthing (user service)"
+  if systemctl --user is-enabled --quiet syncthing.service 2>/dev/null; then
+    note "already enabled"
+  else
+    systemctl --user enable --now syncthing.service
+  fi
+  note "web UI: http://127.0.0.1:8384"
+
   step "Herdr desktop app"
   if [ -x "$HOME/.local/bin/herdr-app" ]; then
     note "already installed"
@@ -83,6 +91,13 @@ main() {
     echo "  - Home Assistant: run 'omarchy-shell hass settings' and paste the URL and a long-lived token (Profile → Security)"
   fi
   echo "  - Sign in to 1Password, and to anything else that needs an account"
+  if [ ! -S "$HOME/.1password/agent.sock" ]; then
+    echo "  - SSH keys from 1Password: Settings → Developer → Use the SSH Agent (~/.ssh/config picks it up)"
+  fi
+  if command -v tailscale >/dev/null && ! tailscale status >/dev/null 2>&1; then
+    echo "  - Tailscale: sudo systemctl enable --now tailscaled && sudo tailscale up"
+  fi
+  echo "  - Syncthing: pair this machine with the others at http://127.0.0.1:8384"
   if lspci 2>/dev/null | grep -qi nvidia; then
     local hw=""
     for p in $(sed -n 's/^!\([a-z0-9-]*\).*/\1/p' "$dir/packages.txt" | grep -E 'nvidia|cuda'); do
